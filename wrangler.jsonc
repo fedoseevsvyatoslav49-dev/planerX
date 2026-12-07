@@ -1,0 +1,21 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "planer-pristavki",
+	"main": "src/index.js",
+	"compatibility_date": "2025-06-01",
+	"assets": {
+		"directory": "./public",
+		"binding": "ASSETS",
+		"run_worker_first": [
+			"/api/*"
+		]
+	},
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "planer-pristavki",
+			"database_id": "4bdb0393-4f41-43ff-8349-e6dfda20d7be",
+			"migrations_dir": "migrations"
+		}
+	]
+}

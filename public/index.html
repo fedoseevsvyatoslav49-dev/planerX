@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0d1015">
+  <meta name="color-scheme" content="dark">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Планер приставки">
+  <title>Планер аренды приставки</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div id="boot-screen" class="boot-screen" aria-live="polite">
+    <div class="spinner" aria-hidden="true"></div>
+    <p>Загрузка…</p>
+  </div>
+
+  <main id="login-view" class="login-view" hidden>
+    <section class="login-card" aria-labelledby="login-title">
+      <div class="brand-mark brand-mark-large" aria-hidden="true">PX</div>
+      <p class="eyebrow">Планер аренды</p>
+      <h1 id="login-title">Игровая приставка</h1>
+      <p class="muted">Введите пароль владельца, чтобы открыть календарь бронирований.</p>
+      <form id="login-form" class="login-form" method="post" action="/api/login" novalidate>
+        <div class="field">
+          <label for="password">Пароль</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required maxlength="200">
+        </div>
+        <p id="login-error" class="form-error" role="alert" hidden></p>
+        <button id="login-button" class="button button-primary button-wide" type="submit">Войти</button>
+      </form>
+      <p class="login-note">Данные синхронизируются через Cloudflare.</p>
+    </section>
+  </main>
+
+  <div id="app-view" class="app-view" hidden>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">PX</span>
+        <div>
+          <p class="eyebrow">Аренда</p>
+          <h1>Планер приставки</h1>
+        </div>
+      </div>
+      <button id="logout-button" class="button button-ghost" type="button">Выйти</button>
+    </header>
+
+    <main class="workspace">
+      <section class="panel calendar-panel" aria-labelledby="calendar-heading">
+        <div class="panel-top">
+          <div>
+            <p class="eyebrow">Календарь</p>
+            <h2 id="calendar-heading">Месяц</h2>
+          </div>
+          <button id="new-booking-button" class="button button-primary" type="button">Новая бронь</button>
+        </div>
+
+        <div class="calendar-toolbar">
+          <button id="prev-month" class="icon-button" type="button" aria-label="Предыдущий месяц">‹</button>
+          <button id="today-button" class="button button-ghost" type="button">Сегодня</button>
+          <button id="next-month" class="icon-button" type="button" aria-label="Следующий месяц">›</button>
+        </div>
+
+        <div class="weekday-row" aria-hidden="true">
+          <span>Пн</span>
+          <span>Вт</span>
+          <span>Ср</span>
+          <span>Чт</span>
+          <span>Пт</span>
+          <span>Сб</span>
+          <span>Вс</span>
+        </div>
+        <div id="calendar-grid" class="calendar-grid" role="group" aria-labelledby="calendar-heading"></div>
+
+        <p class="pricing-summary">
+          Пн–Чт — 890 ₽/день · Пт — 1 190 ₽ · Сб+Вс — 1 890 ₽ · Пт–Вс — 2 690 ₽.
+          Суббота и воскресенье бронируются только вместе.
+        </p>
+      </section>
+
+      <section class="panel bookings-panel" aria-labelledby="bookings-heading">
+        <div class="panel-top">
+          <div>
+            <p class="eyebrow">Список</p>
+            <h2 id="bookings-heading">Бронирования</h2>
+          </div>
+          <span id="bookings-count" class="count-badge"></span>
+        </div>
+        <div id="bookings-list" class="bookings-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="modal-backdrop" class="modal-backdrop" hidden>
+    <div id="booking-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" tabindex="-1">
+      <div class="modal-head">
+        <div>
+          <p class="eyebrow" id="modal-eyebrow">Новая запись</p>
+          <h2 id="modal-title">Бронирование</h2>
+        </div>
+        <button id="modal-close" class="icon-button" type="button" aria-label="Закрыть">×</button>
+      </div>
+
+      <form id="booking-form" class="booking-form" method="post" action="/api/bookings" novalidate>
+        <div class="field">
+          <label for="client-name">Имя клиента</label>
+          <input id="client-name" name="name" type="text" required maxlength="100" autocomplete="off" placeholder="Например, Анна">
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="start-date">Дата начала</label>
+            <input id="start-date" name="start_date" type="date" required>
+          </div>
+          <div class="field">
+            <label for="end-date">Дата окончания</label>
+            <input id="end-date" name="end_date" type="date" required>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="campus">Корпус <span class="optional">необязательно</span></label>
+            <input id="campus" name="campus" type="text" maxlength="50" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="room">Комната <span class="optional">необязательно</span></label>
+            <input id="room" name="room" type="text" maxlength="50" autocomplete="off">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="note">Заметка <span class="optional">необязательно</span></label>
+          <textarea id="note" name="note" rows="2" maxlength="500"></textarea>
+        </div>
+
+        <section class="quote-card" aria-live="polite">
+          <div class="quote-head">
+            <span>Стоимость</span>
+            <strong id="quote-total">—</strong>
+          </div>
+          <ul id="quote-breakdown" class="quote-breakdown"></ul>
+          <p id="quote-status" class="quote-status">Выберите даты, чтобы рассчитать стоимость.</p>
+        </section>
+
+        <p id="booking-error" class="form-error" role="alert" hidden></p>
+
+        <div class="modal-actions">
+          <button id="cancel-booking" class="button button-ghost" type="button">Отмена</button>
+          <button id="save-booking" class="button button-primary" type="submit" disabled>Сохранить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <noscript>Для работы приложения нужен JavaScript.</noscript>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

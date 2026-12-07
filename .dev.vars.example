@@ -1,0 +1,2 @@
+PASSWORD_HASH=replace_with_sha256_hex
+SESSION_SECRET=replace_with_openssl_rand_hex_32
